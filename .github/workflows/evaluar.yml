@@ -89,7 +89,7 @@ jobs:
           persist-credentials: false
 
       - name: Instalar uv
-        uses: astral-sh/setup-uv@v6
+        uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.12"
 
@@ -167,7 +167,7 @@ jobs:
       && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         continue-on-error: true  # si `evaluar` falló antes de generar la devolución
         with:
           name: devolucion-ripley
@@ -199,12 +199,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           name: devolucion-ripley
 
-      - uses: github/codeql-action/upload-sarif@v3
+      - uses: github/codeql-action/upload-sarif@v4
         if: hashFiles('ripley.sarif') != ''
         with:
           sarif_file: ripley.sarif
