@@ -79,7 +79,7 @@ jobs:
         env:
           REF: ${{ inputs.uatu_tools_ref }}
         run: |
-          uv tool install "git+https://github.com/INGCOM-UNRN-P1/uatu-tools@${REF}"
+          uv tool install "git+https://github.com/INGCOM-UNRN/uatu-tools@${REF}"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Verificar la cadena
