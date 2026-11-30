@@ -26,7 +26,14 @@ def _pasos(datos: dict):
 
 
 def test_hay_workflows():
-    assert {p.name for p in REUTILIZABLES} == {"cohorte.yml", "evaluar.yml", "proctoring.yml", "proctoring-audit.yml"}
+    assert {p.name for p in REUTILIZABLES} == {
+        "cohorte.yml",
+        "evaluar.yml",
+        "evaluar-java.yml",
+        "evaluar-python.yml",
+        "proctoring.yml",
+        "proctoring-audit.yml",
+    }
 
 
 EJECUTA_CODIGO = re.compile(r"\b(ripley|dredd|make|gcc|mother)\b")
