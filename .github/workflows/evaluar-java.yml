@@ -1,0 +1,93 @@
+# Devolución automática en cada push de una entrega Java (sulaco §evaluar-java).
+name: Evaluar entrega Java
+
+on:
+  workflow_call:
+    inputs:
+      ruta:
+        description: Archivo .java o carpeta del proyecto a verificar.
+        type: string
+        default: "."
+      java_version:
+        description: Versión del JDK a configurar.
+        type: string
+        default: "21"
+      perfil_mother:
+        description: Perfil de herramientas a instalar con mother.
+        type: string
+        default: java-estudiante
+      mother_ref:
+        description: Tag o commit de mother.
+        type: string
+        default: main
+      bloqueante:
+        description: Marcar el commit en rojo si ripley-java encuentra errores.
+        type: boolean
+        default: false
+
+jobs:
+  evaluar:
+    name: Devolución de ripley-java
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      codigo: ${{ steps.ripley.outputs.codigo }}
+    steps:
+      - name: Rechazar pull_request_target
+        if: github.event_name == 'pull_request_target'
+        run: |
+          echo "::error title=sulaco::evaluar-java.yml ejecuta código de la entrega: no se puede usar con pull_request_target."
+          exit 1
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Configurar JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.java_version }}
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+
+      - name: Instalar el perfil con mother (desde git)
+        env:
+          PERFIL: ${{ inputs.perfil_mother }}
+          MOTHER_REF: ${{ inputs.mother_ref }}
+        run: |
+          uvx --from "git+https://github.com/INGCOM-UNRN-P1/mother@${MOTHER_REF}" mother instalar --perfil "$PERFIL"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Diagnóstico del entorno
+        run: ripley-java doctor || true
+
+      - name: Verificar la entrega
+        id: ripley
+        env:
+          RUTA: ${{ inputs.ruta }}
+        run: |
+          set +e
+          ripley-java check "$RUTA" --json > ripley-java.json
+          echo "codigo=$?" >> "$GITHUB_OUTPUT"
+          set -e
+          cat ripley-java.json >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: devolucion-ripley-java
+          path: ripley-java.json
+          if-no-files-found: ignore
+
+      - name: Resultado
+        if: inputs.bloqueante && steps.ripley.outputs.codigo != '0'
+        env:
+          CODIGO: ${{ steps.ripley.outputs.codigo }}
+        run: |
+          echo "::error title=ripley-java::La entrega tiene errores (código ${CODIGO})."
+          exit 1
