@@ -180,6 +180,18 @@ jobs:
         run: |
           marca='<!-- sulaco:devolucion -->'
           { echo "$marca"; cat devolucion.md; } > comentario.md
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          p = Path("comentario.md")
+          txt = p.read_text(encoding="utf-8")
+          # Neutraliza doctags y posibles menciones @usuario fuera de bloques o backticks.
+          partes = re.split(r"(```[\s\S]*?```|`[^`\n]+`)", txt)
+          for i in range(0, len(partes), 2):
+              partes[i] = re.sub(r"(?<![A-Za-z0-9_`/\\])@([A-Za-z0-9_][A-Za-z0-9_-]*)", r"`@\1`", partes[i])
+          p.write_text("".join(partes), encoding="utf-8")
+          PY
           id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
                  --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marca\"))) | .id" | tail -n 1)
           if [ -n "$id" ]; then

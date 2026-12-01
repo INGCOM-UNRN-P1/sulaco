@@ -138,3 +138,21 @@ def test_la_integridad_por_push_no_usa_la_clave_privada():
     assert datos["on"]["workflow_call"]["inputs"]["detalle"]["default"] is False
     verificar = next(p for p in _pasos(datos) if p.get("name") == "Verificar la cadena")
     assert "%0A" in verificar["run"]  # los mensajes se escapan antes de volverlos anotaciones
+
+
+def test_comentario_pr_escapa_doctags_y_menciones():
+    """Evita que @brief, @param, @return, etc. mencionen usuarios reales en GitHub."""
+    datos = _cargar(RAIZ / ".github" / "workflows" / "evaluar.yml")
+    publicar = next(p for p in _pasos(datos) if p.get("name") == "Publicar o actualizar la devolución")
+    assert "`@\\1`" in publicar["run"]
+    # Ejecuta la expresión regular real del paso sobre un caso representativo.
+    muestra = "Usá @brief, `@param`, '@return', doc@unrn.edu.ar y\n```\n@post\n```"
+    partes = re.split(r"(```[\s\S]*?```|`[^`\n]+`)", muestra)
+    for i in range(0, len(partes), 2):
+        partes[i] = re.sub(r"(?<![A-Za-z0-9_`/\\])@([A-Za-z0-9_][A-Za-z0-9_-]*)", r"`@\1`", partes[i])
+    salida = "".join(partes)
+    assert "`@brief`" in salida
+    assert "``@param``" not in salida
+    assert "'`@return`'" in salida
+    assert "doc@unrn.edu.ar" in salida
+    assert "\n```\n@post\n```" in salida
