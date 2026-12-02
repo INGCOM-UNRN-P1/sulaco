@@ -3,6 +3,29 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/);
 versiones según [SemVer](https://semver.org/lang/es/).
 
+## [2027-A.0] - 2026-12-02
+
+### Agregado
+
+- **workflows**: agregar evaluar-python.yml y evaluar-java.yml (`46178aa`)
+- **proctoring-audit**: integridad de la sesión de uatu en cada push (Ola 28) (`2de9de6`)
+- **evaluar,cohorte**: ejecución separada de la publicación, comentario único, anotaciones y planilla de la cohorte (Ola 25) (`03b4dfb`)
+
+### Corregido
+
+- **evaluar**: neutralizar doctags @... con backticks al comentar PRs (`b103c86`)
+
+### Documentación
+
+- **readme**: actualizar información de contacto (`78c290c`)
+- **cohorte**: conceptos.md, el informe semanal anónimo de qué reforzar (Ola 26) (`fdcfb9d`)
+
+### Mantenimiento
+
+- **workflows**: incluir evaluar-python.yml y evaluar-java.yml (`3f5defe`)
+- **workflows**: actualizar actions a versiones con Node.js 24 (`d9826ab`)
+- **proctoring**: actualizar organización de uatu-tools a INGCOM-UNRN (`81bfe63`)
+
 ## [Sin publicar] (los ejemplos ya apuntan a `v0.2.0`)
 
 ### Agregado
